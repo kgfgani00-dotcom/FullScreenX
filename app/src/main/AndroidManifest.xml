@@ -4,8 +4,7 @@
 
     <!--
         Lets FullScreenX list apps that have a launcher icon on Android 11 and later.
-        This is narrower than QUERY_ALL_PACKAGES and keeps the app Play-policy friendly.
-        No runtime permissions are requested. See docs/PERMISSIONS.md.
+        This is narrower than QUERY_ALL_PACKAGES.
     -->
     <queries>
         <intent>
@@ -13,6 +12,9 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
+
+    <!-- Shizuku-la app "declared" aaga intha line thevai. Idhu illana app list-la varaadhu. -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <application
         android:allowBackup="false"
@@ -22,6 +24,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FullScreenX"
         tools:targetApi="35">
+
+        <!-- Shizuku binder-ah namma app-ku anuppura provider. Idhu illana Binder: NO thaan varum. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <activity
             android:name=".MainActivity"
