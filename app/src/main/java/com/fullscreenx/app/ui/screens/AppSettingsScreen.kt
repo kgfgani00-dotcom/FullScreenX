@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fullscreenx.app.FullscreenController
+import com.fullscreenx.app.ShizukuManager
 import com.fullscreenx.app.model.ApplyStatus
 import com.fullscreenx.app.model.DisplayMode
 import com.fullscreenx.app.ui.components.BackRow
@@ -50,7 +51,7 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
     )
     val selected by vm.selectedMode.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var shizukuResult by remember { mutableStateOf("") }
+    var shizukuStatus by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -71,15 +72,34 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
         item {
             FxCard {
                 SectionTitle("Shizuku (test)")
-                BodyText("Shizuku app-la Running aaga irukanum. Apply-ah tap pannunga, result keela varum.")
+                BodyText("Step 1: Permission kelu, Shizuku popup-la Allow pannunga. Step 2: Apply pannunga.")
+
+                Button(
+                    onClick = {
+                        shizukuStatus = when {
+                            !ShizukuManager.isAvailable() ->
+                                "Shizuku run aagala. Shizuku app-la Start pannunga."
+                            ShizukuManager.hasPermission() ->
+                                "Permission already irukku. Apply pannunga."
+                            else -> {
+                                runCatching { ShizukuManager.requestPermission() }
+                                "Shizuku-la popup varum. Allow pannitu thirumba vaanga."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("1. Shizuku permission kelu")
+                }
+
                 Button(
                     onClick = {
                         busy = true
                         scope.launch {
-                            val r = withContext(Dispatchers.IO) {
+                            val result = withContext(Dispatchers.IO) {
                                 FullscreenController.applyImmersive(packageName)
                             }
-                            shizukuResult = r.fold(
+                            shizukuStatus = result.fold(
                                 onSuccess = { it },
                                 onFailure = { "Fail: ${it.message}" }
                             )
@@ -89,16 +109,17 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(if (busy) "Wait pannunga..." else "Apply (Shizuku)")
+                    Text(if (busy) "Wait pannunga..." else "2. Apply (Shizuku)")
                 }
+
                 OutlinedButton(
                     onClick = {
                         busy = true
                         scope.launch {
-                            val r = withContext(Dispatchers.IO) {
+                            val result = withContext(Dispatchers.IO) {
                                 FullscreenController.restoreOriginal()
                             }
-                            shizukuResult = r.fold(
+                            shizukuStatus = result.fold(
                                 onSuccess = { it },
                                 onFailure = { "Fail: ${it.message}" }
                             )
@@ -110,8 +131,9 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
                 ) {
                     Text("Restore (Shizuku)")
                 }
-                if (shizukuResult.isNotEmpty()) {
-                    BodyText(shizukuResult)
+
+                if (shizukuStatus.isNotEmpty()) {
+                    BodyText(shizukuStatus)
                 }
             }
         }
@@ -127,7 +149,7 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
 
         item {
             FxCard {
-                BodyText("Your choice is saved on this device. Apply (Shizuku) thaan screen-ah maathum. Mode save mattum panna idhu maathaadhu.")
+                BodyText("Your choice is saved on this device. Apply (Shizuku) thaan screen-ah maathum.")
             }
         }
     }
