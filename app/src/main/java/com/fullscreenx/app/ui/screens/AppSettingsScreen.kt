@@ -72,21 +72,17 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
         item {
             FxCard {
                 SectionTitle("Shizuku (test)")
-                BodyText("Step 1: Permission kelu, Shizuku popup-la Allow pannunga. Step 2: Apply pannunga.")
+                BodyText("Order: 0 status, 1 permission, 0 status thirumba, 2 apply.")
 
                 Button(
-                    onClick = {
-                        shizukuStatus = when {
-                            !ShizukuManager.isAvailable() ->
-                                "Shizuku run aagala. Shizuku app-la Start pannunga."
-                            ShizukuManager.hasPermission() ->
-                                "Permission already irukku. Apply pannunga."
-                            else -> {
-                                runCatching { ShizukuManager.requestPermission() }
-                                "Shizuku-la popup varum. Allow pannitu thirumba vaanga."
-                            }
-                        }
-                    },
+                    onClick = { shizukuStatus = ShizukuManager.statusText() },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("0. Status check")
+                }
+
+                Button(
+                    onClick = { shizukuStatus = ShizukuManager.requestPermission() },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("1. Shizuku permission kelu")
