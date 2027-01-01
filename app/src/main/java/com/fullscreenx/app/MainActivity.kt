@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
+        ShizukuManager.init()
         setContent {
             FullScreenXTheme {
                 FullScreenXApp()
