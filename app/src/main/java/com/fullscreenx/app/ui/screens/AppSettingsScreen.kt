@@ -48,4 +48,49 @@ fun AppSettingsScreen(packageName: String, onBack: () -> Unit) {
         item { BackRow(onBack) }
         item { ScreenHeader(vm.appLabel, packageName) }
 
-        items(DisplayMod
+        items(DisplayMode.entries) { mode ->
+            ModeCard(
+                mode = mode,
+                selected = mode == selected,
+                onSelect = { vm.select(mode) }
+            )
+        }
+
+        item {
+            OutlinedButton(
+                onClick = vm::restoreOriginal,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Restore original settings")
+            }
+        }
+
+        item {
+            FxCard {
+                BodyText("Your choice is saved on this device. Version 0.1 does not change how this app is drawn. The About screen explains why.")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeCard(mode: DisplayMode, selected: Boolean, onSelect: () -> Unit) {
+    FxCard(onClick = onSelect) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(selected = selected, onClick = null)
+            Spacer(Modifier.width(4.dp))
+            SectionTitle(mode.label)
+        }
+        BodyText(mode.explanation)
+        val statusColor = if (mode.status == ApplyStatus.DEFAULT) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            FxWarn
+        }
+        Text(
+            text = mode.status.summary,
+            style = MaterialTheme.typography.labelMedium,
+            color = statusColor
+        )
+    }
+}
