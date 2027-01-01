@@ -4,11 +4,6 @@ import rikka.shizuku.Shizuku
 
 object FullscreenController {
 
-    /**
-     * Runs a shell command through Shizuku.
-     * Shizuku keeps newProcess private in this version, so it is called via reflection.
-     * Not yet verified on a device.
-     */
     private fun runShell(command: String): Int {
         val method = Shizuku::class.java.getDeclaredMethod(
             "newProcess",
@@ -16,27 +11,38 @@ object FullscreenController {
             Array<String>::class.java,
             String::class.java
         )
-        method.isAccessible = true
-        val process = method.invoke(
-            null,
-            arrayOf("sh", "-c", command),
-            null,
-            null
-        ) as Process
+        method.setAccessible(true)
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
         return process.waitFor()
     }
 
-    fun runTestCommand(): Result<String> {
+    fun applyImmersive(packageName: String): Result<String> {
         if (!ShizukuManager.isAvailable()) {
-            return Result.failure(IllegalStateException("Shizuku run aagala"))
+            return Result.failure(IllegalStateException("Shizuku run aagala. Shizuku app-la Start pannunga."))
         }
         if (!ShizukuManager.hasPermission()) {
-            return Result.failure(IllegalStateException("Shizuku permission venum"))
+            return Result.failure(IllegalStateException("Shizuku permission illa."))
         }
         return try {
-            val exit = runShell("wm size")
-            if (exit == 0) Result.success("wm size command pass aachu")
-            else Result.failure(IllegalStateException("Command fail aachu, exit $exit"))
+            val exit = runShell("settings put global policy_control immersive.full=$packageName")
+            if (exit == 0) Result.success("Apply aachu. Game-ah open pannunga.")
+            else Result.failure(IllegalStateException("Command fail, exit $exit"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun restoreOriginal(): Result<String> {
+        if (!ShizukuManager.isAvailable()) {
+            return Result.failure(IllegalStateException("Shizuku run aagala."))
+        }
+        if (!ShizukuManager.hasPermission()) {
+            return Result.failure(IllegalStateException("Shizuku permission illa."))
+        }
+        return try {
+            val exit = runShell("settings delete global policy_control")
+            if (exit == 0) Result.success("Restore aachu.")
+            else Result.failure(IllegalStateException("Command fail, exit $exit"))
         } catch (e: Exception) {
             Result.failure(e)
         }
